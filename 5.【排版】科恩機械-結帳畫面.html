@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科恩機械 - 結帳頁面</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* =========================================
+           品牌色彩表 (科恩機械設計規範)
+           ========================================= */
+        :root {
+            --primary-charcoal: #2C3E50;
+            --forest-green: #27AE60;
+            --highlight-green: #00df6e;
+            --border-light: #EAEAEA;
+            --bg-light: #F2F2F2; /* 參考圖片的溫暖淺灰底色 */
+            --white: #FFFFFF;
+            --text-gray: #7F8C8D;
+            --table-border: #E0E0E0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--primary-charcoal);
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .checkout-container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* 頂部折扣碼提示 */
+        .promo-notice {
+            font-size: 14px;
+            color: var(--text-gray);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .promo-notice a {
+            color: var(--primary-charcoal);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .promo-notice a:hover {
+            color: var(--forest-green);
+        }
+
+        /* 主佈局：左右雙欄 */
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: 6fr 4fr; /* 左側略寬 */
+            gap: 50px;
+        }
+
+        /* 區塊標題 */
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary-charcoal);
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        /* =========================================
+           左側：表單區塊
+           ========================================= */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 5px;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-charcoal);
+        }
+
+        .input-group label span {
+            color: #e74c3c; /* 必填星號紅 */
+        }
+
+        .input-group input, 
+        .input-group select, 
+        .input-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-light);
+            background-color: var(--white);
+            font-size: 14px;
+            color: var(--primary-charcoal);
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .input-group input:focus, 
+        .input-group select:focus, 
+        .input-group textarea:focus {
+            border-color: var(--highlight-green);
+            box-shadow: 0 0 0 2px rgba(0, 223, 110, 0.1);
+        }
+
+        .input-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .mt-30 {
+            margin-top: 30px;
+        }
+
+        /* =========================================
+           右側：訂單與付款區塊
+           ========================================= */
+        .order-summary {
+            background-color: transparent;
+        }
+
+        /* 訂單明細表格 */
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--white);
+            margin-bottom: 30px;
+            border: 1px solid var(--table-border);
+        }
+
+        .order-table th {
+            background-color: var(--primary-charcoal);
+            color: var(--white);
+            text-transform: uppercase;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .order-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--table-border);
+            font-size: 14px;
+            color: var(--primary-charcoal);
+        }
+
+        .order-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .order-table td:last-child {
+            font-weight: 600;
+            text-align: left;
+            border-left: 1px solid var(--table-border);
+            width: 35%;
+        }
+
+        /* 付款方式區塊 */
+        .payment-box {
+            background-color: var(--white);
+            border: 1px solid var(--table-border);
+            padding: 25px;
+        }
+
+        .payment-option {
+            margin-bottom: 15px;
+        }
+
+        .payment-option label {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary-charcoal);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .payment-option input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--primary-charcoal);
+        }
+
+        .payment-desc {
+            background-color: #F0F0E9;
+            color: #555;
+            font-size: 13px;
+            padding: 15px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        /* 裝飾性的小三角形 (對話框感覺) */
+        .payment-desc::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 20px;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid #F0F0E9;
+        }
+
+        .payment-icons {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 10px;
+            font-size: 24px;
+            color: var(--primary-charcoal);
+        }
+
+        .submit-btn {
+            background-color: var(--primary-charcoal);
+            color: var(--white);
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 25px; /* 圓角按鈕呼應參考圖 */
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--forest-green);
+        }
+
+        /* 響應式佈局 */
+        @media (max-width: 900px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="checkout-container">
+        
+        <div class="promo-notice">
+            <!-- <i class="fa-regular fa-square"></i>
+            <span>有折扣碼嗎？ <a href="#">點擊此處輸入您的代碼。</a></span> -->
+        </div>
+
+        <form action="#" method="POST" class="checkout-layout">
+            
+            <div class="billing-details">
+                <h2 class="section-title">帳單資訊</h2>
+                
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>名字 <span>*</span></label>
+                        <input type="text" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>姓氏 <span>*</span></label>
+                        <input type="text" required>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>公司名稱 (選填)</label>
+                        <input type="text">
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>國家 / 地區 <span>*</span></label>
+                        <select required>
+                            <option value="">請選擇國家</option>
+                            <option value="TW">台灣</option>
+                            <option value="US">美國</option>
+                            <option value="JP">日本</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>街道地址 <span>*</span></label>
+                        <input type="text" placeholder="門牌號碼與街道名稱" required style="margin-bottom: 10px;">
+                        <input type="text" placeholder="公寓、套房、單位等 (選填)">
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>城鎮 / 市區 <span>*</span></label>
+                        <input type="text" required>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>州 / 縣市 <span>*</span></label>
+                        <select required>
+                            <option value="">請選擇縣市</option>
+                            <option value="TPE">台北市</option>
+                            <option value="NTP">新北市</option>
+                            <option value="TXG">台中市</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>郵遞區號 <span>*</span></label>
+                        <input type="text" required>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>聯絡電話 <span>*</span></label>
+                        <input type="tel" required>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label>電子郵件 <span>*</span></label>
+                        <input type="email" required>
+                    </div>
+                </div>
+
+                <h2 class="section-title mt-30">附加資訊 (ADDITIONAL INFORMATION)</h2>
+                <div class="input-group">
+                    <label>訂單備註 (選填)</label>
+                    <textarea placeholder="關於您的訂單特別注意事項或交貨說明。"></textarea>
+                </div>
+            </div>
+
+            <div class="order-summary">
+             <!-- (ORDER DETAILS) -->
+                <h2 class="section-title">訂單詳情</h2>
+                
+                <table class="order-table">
+                    <thead>
+                        <tr>
+                            <th>商品 (PRODUCT)</th>
+                            <th>小計 (SUBTOTAL)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>科恩高效破碎機 (標準型)</td>
+                            <td>$1,000.00</td>
+                        </tr>
+                        <tr>
+                            <td>工業級圓鋸刀片配件</td>
+                            <td>$600.00</td>
+                        </tr>
+                        <tr>
+                            <td>運費 (Shipping)</td>
+                            <td>免運費 (Free Shipping)</td>
+                        </tr>
+                        <tr>
+                            <td>小計 (Subtotal)</td>
+                            <td>$1,600.00</td>
+                        </tr>
+                        <tr>
+                            <td>總計 (Total)</td>
+                            <td>$1,600.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="payment-box">
+                    <div class="payment-option">
+                        <label>
+                            <input type="radio" name="payment_method" checked>
+                            銀行電匯轉帳 (Bank Transfer)
+                        </label>
+                        <div class="payment-desc">
+                            請將款項匯至科恩機械指定帳戶。在我們確認收到款項前，訂單將不會出貨。詳細匯款帳號將於訂單成立後發送至您的電子郵件。
+                        </div>
+                    </div>
+
+                    <!-- <div class="payment-option">
+                        <label>
+                            <input type="radio" name="payment_method">
+                            PayPal / 信用卡
+                            <div class="payment-icons">
+                                <i class="fa-brands fa-cc-paypal" style="color: #003087;"></i>
+                                <i class="fa-brands fa-cc-visa" style="color: #1a1f71;"></i>
+                                <i class="fa-brands fa-cc-mastercard" style="color: #eb001b;"></i>
+                            </div>
+                        </label>
+                    </div> -->
+
+                    <button type="submit" class="submit-btn">提交訂單 (Place Order)</button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+</body>
+</html>
